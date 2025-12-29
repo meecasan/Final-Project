@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* Page background */
+    .register-page {
+        min-height: 100vh;
+        padding: 140px 20px 80px;
+        background-color: #ffffff; 
+    }
+
+    .register-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    /* Card styling */
+    .register-card {
+        background-color: #ffffff; 
+        border: 1px solid #e0e0e0; 
+        border-radius: 24px;
+        padding: 48px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05); 
+    }
+
+    @media (max-width: 768px) {
+        .register-card {
+            padding: 32px 24px;
+        }
+    }
+
+    /* Header */
+    .register-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .register-header h1 {
+        font-size: 3rem;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+        margin-bottom: 12px;
+        color: #000000;
+        background: none; 
+        -webkit-background-clip: initial;
+        -webkit-text-fill-color: initial;
+    }
+
+    .register-header p {
+        font-size: 1.125rem;
+        color: #666666;
+    }
+
+    .register-form-group input {
+    width: 100% !important;
+    background-color: #ffffff !important; 
+    border: 1px solid #d9d9d9 !important; 
+    border-radius: 12px !important;
+    color: #000000 !important;
+    padding: 16px 20px !important;
+    font-size: 1rem !important;
+}
+
+.register-form-group input:focus,
+.register-form-group input:active,
+.register-form-group input:hover {
+    background-color: #ffffff !important; 
+    color: #000000 !important;
+    border-color: #cccccc !important;
+    box-shadow: 0 0 0 4px rgba(0,0,0,0.03) !important;
+}
+
+.register-form-group input::placeholder {
+    color: #999999 !important; 
+}
+
+    /* Button */
+    .register-btn {
+        width: 100%;
+        padding: 18px;
+        background-color: #000000;
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.125rem;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 16px;
+    }
+
+    /* Divider */
+    .register-divider {
+        display: flex;
+        align-items: center;
+        margin: 32px 0;
+    }
+
+    .register-divider::before,
+    .register-divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .register-divider span {
+        padding: 0 16px;
+        font-size: 0.875rem;
+        color: #666666;
+        font-weight: 600;
+    }
+
+    /* Login link */
+    .login-link {
+        text-align: center;
+        font-size: 1rem;
+        color: #666666;
+    }
+
+    .login-link a {
+        color: #000000;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    /* Error list */
+    .error-list {
+        background: rgba(255, 68, 68, 0.1);
+        border: 1px solid rgba(255, 68, 68, 0.3);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 24px;
+    }
+
+    .error-list ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .error-list li {
+        color: #ff4444;
+        font-size: 0.875rem;
+        padding: 4px 0;
+    }
+</style>
+
+<section class="register-page">
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-header">
+                <h1>Create Account</h1>
+                <p>Join us today</p>
+            </div>
+
+            {% if form.errors %}
+            <div class="error-list">
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'register' %}">
+                {% csrf_token %}
+
+                {% for field in form %}
+                <div class="register-form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small class="register-helptext">{{ field.help_text|safe }}</small>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <button type="submit" class="register-btn">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="register-divider">
+                <span>or</span>
+            </div>
+
+            <div class="login-link">
+                Already have an account? <a href="{% url 'login' %}">Sign in</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

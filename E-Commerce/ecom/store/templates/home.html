@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- External Script -->
+<script type="module"
+  src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js">
+</script>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <h1>Each Others Everything</h1>
+        <p>
+            Stylish wallets and bags for every occasion.
+            Designed for comfort, quality, and timeless style.
+        </p>
+         
+    </div>
+    <a href="#products" class="hero-scroll-btn">
+            <i class="bi bi-chevron-down"></i>
+        </a>
+</section>
+
+<!-- Products Section -->
+<section class="products-section" id="products">
+    <div class="container">
+
+        <!-- Section Title -->
+        <div class="section-header">
+            <h2>Each Others Everything</h2>
+            <p>Stylish wallets and bags for every occasion.</p>
+        </div>
+
+        <!-- Product List -->
+        <div class="product-grid">
+            {% for product in products %}
+            <div class="product-card">
+
+                <!-- Sale Label -->
+                {% if product.is_sale %}
+                <div class="sale-badge">SALE</div>
+                {% endif %}
+
+                <a href="{% url 'product' product.id %}"
+                   style="text-decoration:none; color:inherit;">
+
+                   <!-- Product Image -->
+                    <div class="product-image-wrapper">
+                        <img
+                            class="product-image"
+                            src="{{ product.image.url }}"
+                            alt="{{ product.name }}"
+                        />
+                    </div>
+
+                    <!-- Product Details -->
+                    <div class="product-info">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                        <p class="product-description">
+                            {{ product.description }}
+                        </p>
+
+                        <!-- Price -->
+                        <div class="product-price">
+                            {% if product.is_sale %}
+                                <span class="price-current">₱{{ product.sale_price }}</span>
+                                <span class="price-original">₱{{ product.price }}</span>
+                            {% else %}
+                                <span class="price-current">₱{{ product.price }}</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Button -->
+                        <button class="btn btn-primary" type="button">
+                            View Details
+                        </button>
+                    </div>
+
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

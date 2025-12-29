@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .search-hero {
+        padding: 140px 0 80px;
+        text-align: center;
+        background-color: #F4C2C2;
+    }
+    
+    .search-hero h1 {
+        font-size: clamp(2.5rem, 6vw, 4rem);
+        font-weight: 900;
+        letter-spacing: -0.03em;
+        margin-bottom: 16px;
+    }
+    
+    .search-hero p {
+        font-size: 1.25rem;
+        color: var(--text-dim);
+    }
+    
+    .search-container {
+        max-width: 800px;
+        margin: 50px auto 80px;
+        padding: 0 20px;
+    }
+    
+    .search-form {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 40px;
+    }
+    
+    .search-input {
+        flex: 1;
+        background: #f8f9fa !important;
+        border: 1px solid #ced4da !important;
+        border-radius: 12px !important;
+        color: #212529 !important;
+        padding: 18px 24px;
+        font-size: 1rem;
+    }
+    
+    .search-input:focus {
+        background: #ffffff !important;
+        border-color: #f8f9fa  !important;
+        box-shadow: 0 0 0 4px rgba(115, 115, 115, 0.1) !important;
+        outline: none;
+    }
+    
+    .search-btn {
+        background: var(--text) !important;
+        color: var(--bg) !important;
+        border: none !important;
+        padding: 18px 36px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    
+    .search-btn:hover {
+        box-shadow: 0 6px 16px rgba(255, 255, 255, 0.15);
+    }
+    
+    .results-section {
+        padding: 40px 0 100px;
+    }
+    
+    .results-header {
+        text-align: center;
+        margin-bottom: 60px;
+    }
+    
+    .results-header h2 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+</style>
+
+
+<!-- Hero Section -->
+<section class="search-hero">
+    <div class="container">
+        <h1>Search Products</h1>
+        <p>Find What You're Looking For...</p>
+    </div>
+</section>
+
+<!-- Search Form -->
+<div class="search-container">
+    <form action="{% url 'search' %}" method="POST" class="search-form">
+        {% csrf_token %}
+        <input type="text" name="searched" class="search-input" placeholder="Search Products" required>
+        <button type="submit" class="search-btn">Search</button>
+    </form>
+</div>
+
+<!-- Results Section -->
+{% if searched %}
+<section class="results-section">
+    <div class="container">
+        <div class="results-header">
+            <h2>Search Results</h2>
+            <p style="color: var(--text-dim);">Found {{ searched|length }} product{{ searched|length|pluralize }}</p>
+        </div>
+        
+        <div class="product-grid" style="max-width: 1400px; margin: 0 auto;">
+            {% for product in searched %}
+            <div class="product-card">
+                {% if product.is_sale %}
+                <div class="sale-badge">SALE</div>
+                {% endif %}
+                
+                <a href="{% url 'product' product.id %}" style="text-decoration: none; color: inherit;">
+                    <div class="product-image-wrapper">
+                        <img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}" />
+                    </div>
+                    
+                    <div class="product-info">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                        <p class="product-description">{{ product.description }}</p>
+                        
+                        <div class="product-price">
+                            {% if product.is_sale %}
+                                <span class="price-current">₱{{ product.sale_price }}</span>
+                                <span class="price-original">₱{{ product.price }}</span>
+                            {% else %}
+                                <span class="price-current">₱{{ product.price }}</span>
+                            {% endif %}
+                        </div>
+                        
+                      <button class="btn btn-primary" type="button">
+    View Details
+</button>
+
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

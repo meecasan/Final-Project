@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* Hero Section */
+    .cart-hero {
+        padding: 140px 0 80px;
+        text-align: center;
+        background-color: #F4C2C2;
+    }
+    
+    .cart-hero h1 {
+        font-size: clamp(3rem, 7vw, 5rem);
+        font-weight: 900;
+        letter-spacing: -0.03em;
+        margin-bottom: 20px;
+        color: #111;
+    }
+    
+    .cart-hero p {
+        font-size: 1.25rem;
+        color: #555; 
+    }
+
+    /* Cart Container */
+    .cart-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 60px 20px 120px;
+    }
+
+    /* Cart Item */
+    .cart-item {
+        background: #ffffff; 
+        border: 1px solid rgba(0,0,0,0.08); 
+        border-radius: 20px;
+        padding: 32px;
+        margin-bottom: 24px;
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 32px;
+        align-items: start;
+    }
+
+    .cart-item:hover {
+        border-color: rgba(0,0,0,0.12);
+        transform: translateY(-4px);
+    }
+
+    /* Cart Item Image */
+    .cart-item-image {
+        width: 200px;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    /* Cart Item Details */
+    .cart-item-details {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .cart-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .cart-item-header h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+        color: #111;
+    }
+
+    .cart-item-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    /* Buttons */
+    .btn-update { 
+        background: #ffffff; 
+        color: #111; 
+        padding: 6px 14px;
+        font-size: 0.875rem;
+        border-radius: 6px;
+        font-weight: 600;
+        border: 1px solid #d3d3d3;
+        cursor: pointer;
+    }
+    .btn-update:hover { background: #FF99AA; }
+
+    .btn-remove { 
+        background: #FF2C2C; /* deeper pink/red */
+        color: #fff; 
+        padding: 6px 14px;
+        font-size: 0.875rem;
+        border-radius: 6px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+    }
+    .btn-remove:hover { background: #FF4C61; }
+
+    /* Cart Item Price */
+    .cart-item-price {
+        font-size: 1.5rem;
+        font-weight: normal;
+        margin-bottom: 16px;
+    }
+
+    /* Quantity Control */
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .quantity-control label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #555;
+    }
+
+    .quantity-control select {
+        background-color: #ffffff !important;
+        color: #111 !important;
+        border: 1px solid rgba(0,0,0,0.1) !important;
+        border-radius: 8px !important;
+        padding: 8px 36px 8px 16px;
+        font-weight: 600;
+        appearance: none;
+    }
+
+    /* Cart Summary */
+    .cart-summary {
+        background: #ffffff;
+        border: 1px solid rgba(0,0,0,0.08);
+        border-radius: 20px;
+        padding: 32px;
+        margin-top: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 24px;
+    }
+
+    .cart-total {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #111;
+        text-align: right;
+    }
+
+    .btn-checkout {
+        background: #111 !important; 
+        color: #fff !important;      
+        padding: 18px 48px;
+        border-radius: 12px;
+        font-size: 1.125rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Empty Cart */
+    .empty-cart {
+        text-align: center;
+        padding: 100px 20px;
+        color: #555; 
+        font-size: 1.25rem;
+    }
+
+    @media (max-width: 992px) {
+        .cart-item { grid-template-columns: 1fr; text-align: center; }
+        .cart-item-image { margin: 0 auto; }
+        .cart-item-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+        .cart-item-actions { justify-content: flex-start; }
+    }
+</style>
+
+<section class="cart-hero">
+    <div class="container">
+        <h1>Shopping Cart</h1>
+        <p>Review your selected items</p>
+    </div>
+</section>
+
+<div class="cart-container">
+    {% if cart_products %}
+        {% for product in cart_products %}
+        <div class="cart-item">
+            <img src="{{ product.image }}" class="cart-item-image" alt="{{ product.name }}">
+            
+            <div class="cart-item-details">
+                <div class="cart-item-header">
+                    <h3>{{ product.name }}</h3>
+                    <div class="cart-item-actions">
+                        <button type="button" data-index="{{ product.id }}" class="btn-update update-cart">Update</button>
+                        <button type="button" data-index="{{ product.id }}" class="btn-remove delete-product">Delete</button>
+                    </div>
+                </div>
+                
+                <p>{{ product.description }}</p>
+                
+                <div class="cart-item-price">
+                    {% if product.is_sale %}
+                        <span class="sale-badge-small">SALE</span>
+                        <strike style="color: #999; font-size: 1.125rem;">₱{{ product.price }}</strike>
+                        ₱{{ product.sale_price }}
+                    {% else %}
+                        ₱{{ product.price }}
+                    {% endif %}
+                </div>
+                
+                <div class="quantity-control">
+                    <label>Quantity:</label>
+                    <select class="form-select" id="select{{ product.id }}">
+                        {% for key, value in quantities.items %}
+                            {% if key == product.id|slugify %}
+                                <option selected>{{ value }}</option> 
+                            {% endif %}
+                        {% endfor %}
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <div class="cart-summary">
+            <div class="cart-total">Total: ₱{{ totals }}</div>
+            <a href="{% url 'checkout' %}" class="btn-checkout">Proceed to Checkout</a>
+        </div>
+    {% else %}
+        <div class="empty-cart">
+            <h2 style="margin-bottom: 20px;">Your cart is empty</h2>
+            <p>Add some to get started</p>
+            <br><br>
+            <a href="{% url 'home' %}" class="btn-checkout">Shop Now</a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    $(document).on('click', '.update-cart', function(e) {
+        e.preventDefault();
+        var productid = $(this).data('index');
+
+        $.ajax({
+            type: 'POST',
+            url: "{% url 'cart_update' %}",
+            data: {
+                product_id: $(this).data('index'),
+                product_qty: $('#select' + productid + ' option:selected').text(),
+                csrfmiddlewaretoken: '{{ csrf_token }}',
+                action: 'post'
+            },
+            success: function(json){
+                location.reload();
+            },
+            error: function(xhr, errmsg, err){
+                console.error('Error:', errmsg);
+            }
+        });
+    });
+
+    $(document).on('click', '.delete-product', function(e) {
+        e.preventDefault();
+
+        $.ajax({
+            type: 'POST',
+            url: "{% url 'cart_delete' %}",
+            data: {
+                product_id: $(this).data('index'),
+                csrfmiddlewaretoken: '{{ csrf_token }}',
+                action: 'post'
+            },
+            success: function(json){
+                location.reload();
+            },
+            error: function(xhr, errmsg, err){
+                console.error('Error:', errmsg);
+            }
+        });
+    });
+</script>
+
+{% endblock %}
